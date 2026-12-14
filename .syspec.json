@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "specs": {
+    "mode": "remote",
+    "url": "https://github.com/andreac998/Git-SySpec-specs.git",
+    "pinnedRef": "main",
+    "resolvedCommit": "dd665e68f6aabd82b092daab70bd661eb56c0c1b",
+    "specRoots": [
+      "specs/14-v07-github-action-ci.md"
+    ],
+    "filters": {
+      "include": [
+        "**/*"
+      ],
+      "exclude": [
+        "**/*.swp",
+        "**/*.tmp",
+        "**/*~",
+        "**/.DS_Store",
+        "**/.git/**",
+        "**/Thumbs.db",
+        ".git/**"
+      ],
+      "symlinkPolicy": "exclude"
+    },
+    "filterFingerprint": "569cbf77087f3db9d834f4b22e4e0e5335bc9f4ae2e8bcee1bf19e6978c573cc"
+  },
+  "historyLimit": 20,
+  "mappings": [
+    {
+      "specPath": "specs/14-v07-github-action-ci.md",
+      "kind": "file",
+      "specSha256": "13bb15dd6e0ce5f11153e77c93759c4497b35d2ebc52285a0be276bc4853a35e",
+      "specCommitSha": "dd665e68f6aabd82b092daab70bd661eb56c0c1b",
+      "filterFingerprint": "569cbf77087f3db9d834f4b22e4e0e5335bc9f4ae2e8bcee1bf19e6978c573cc",
+      "commitSha": "8c408f4da33418eb7ba903f69df46e47d5a47772",
+      "markedAt": "2026-12-14T21:44:00Z",
+      "files": [
+        ".github/workflows/ci.yml",
+        "LICENSE",
+        "README.md",
+        "action.yml",
+        "dist/index.js",
+        "dist/lib.js",
+        "dist/post.js",
+        "package.json",
+        "scripts/build.js",
+        "src/index.js",
+        "src/lib.js",
+        "src/post.js",
+        "test/lib.test.js"
+      ]
+    }
+  ]
+}
