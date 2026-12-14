@@ -1,0 +1,77 @@
+name: 'git-syspec Drift Gate'
+description: 'Keep canonical Git specifications cryptographically aligned with code repositories (1:N), with PR comments, Job Summaries, and annotations.'
+author: 'Andrea Cozzolino'
+branding:
+  icon: 'git-pull-request'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'git-syspec release tag (e.g. v0.6.0) or "latest".'
+    required: false
+    default: 'latest'
+  working-directory:
+    description: 'Code repository working directory.'
+    required: false
+    default: '.'
+  fetch:
+    description: 'Pass --fetch to git syspec drift to check upstream remote specs.'
+    required: false
+    default: 'true'
+  fail-on-drift:
+    description: 'Fail the job with exit code 2 when blocking drift is detected.'
+    required: false
+    default: 'true'
+  fail-on-unknown:
+    description: 'Treat UNKNOWN (unmapped) specs as blocking when fail-on-drift is true.'
+    required: false
+    default: 'false'
+  strict-heuristics:
+    description: 'Treat CODE_SHIFTED and REVERTED_COMMIT heuristics as blocking.'
+    required: false
+    default: 'false'
+  timeout:
+    description: 'Git network operation timeout in seconds.'
+    required: false
+    default: '60'
+  specs-token:
+    description: 'Optional PAT / fine-grained token for authenticating a private remote specs-repo (never written to .syspec.json).'
+    required: false
+    default: ''
+  specs-ssh-key:
+    description: 'Optional SSH private deploy key for authenticating a private remote specs-repo.'
+    required: false
+    default: ''
+  comment-pr:
+    description: 'Post or update a sticky PR comment: auto, always, or never.'
+    required: false
+    default: 'auto'
+  job-summary:
+    description: 'Write the drift table to GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+  annotations:
+    description: 'Emit inline GitHub workflow annotations (::error / ::warning).'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'GitHub token used for GitHub Releases API lookups and PR comments.'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  has-blocking-drift:
+    description: '"true" if blocking specification drift was detected, otherwise "false".'
+  exit-code:
+    description: 'Process exit code returned by git-syspec drift ("0", "1", or "2").'
+  drift-count:
+    description: 'Number of specifications in blocking drift state.'
+  aligned-count:
+    description: 'Number of specifications in ALIGNED state.'
+  report-json:
+    description: 'Compact JSON report payload (or path to report file if payload exceeds output limits).'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+  post: 'dist/post.js'

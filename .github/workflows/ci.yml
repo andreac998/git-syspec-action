@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Unit Tests & Dist Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm test
+      - run: npm run build
+      - name: Verify dist/ is up to date
+        run: git diff --exit-code dist/
+
+  self-test:
+    name: Action Self-Test (${{ matrix.os }})
+    needs: unit-tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare aligned & drifted temp test repos
+        shell: bash
+        run: |
+          mkdir -p test-aligned test-drifted
+          for d in test-aligned test-drifted; do
+            git -C "$d" init -q
+            git -C "$d" symbolic-ref HEAD refs/heads/main
+            git -C "$d" config user.name "CI"
+            git -C "$d" config user.email "ci@example.com"
+            printf 'hello\n' > "$d/app.txt"
+            git -C "$d" add app.txt
+            git -C "$d" commit -qm "init"
+          done
+
+      - name: Verify aligned repo (and install git-syspec via action)
+        id: aligned
+        uses: ./
+        with:
+          working-directory: .
+          fetch: false
+          fail-on-drift: true
+          comment-pr: never
+
+      - name: Check aligned outputs & verify drifted repo exits 2
+        shell: bash
+        run: |
+          test "${{ steps.aligned.outputs.exit-code }}" = "0"
+          test "${{ steps.aligned.outputs.has-blocking-drift }}" = "false"
+
+          # Create embedded spec + drift in test-drifted using the binary added to PATH by the action
+          (cd test-drifted && git syspec init --mode embedded --embedded-dir .specs --json >/dev/null)
+          mkdir -p test-drifted/.specs/specs
+          printf '# Spec v1\n' > test-drifted/.specs/specs/demo.md
+          git -C test-drifted/.specs config user.name "CI"
+          git -C test-drifted/.specs config user.email "ci@example.com"
+          git -C test-drifted/.specs add specs/demo.md
+          git -C test-drifted/.specs commit -qm "v1"
+          (cd test-drifted && git syspec mark --spec specs/demo.md --commit HEAD --stage --json >/dev/null)
+          git -C test-drifted commit -qm "chore(syspec): mark v1"
+          printf '# Spec v2 (drifted)\n' > test-drifted/.specs/specs/demo.md
+          git -C test-drifted/.specs add specs/demo.md
+          git -C test-drifted/.specs commit -qm "v2"
+
+      - name: Run action against drifted repo (expect exit 2)
+        id: drifted
+        continue-on-error: true
+        uses: ./
+        with:
+          working-directory: test-drifted
+          fetch: false
+          fail-on-drift: true
+          comment-pr: never
+
+      - name: Assert drifted outputs
+        shell: bash
+        run: |
+          test "${{ steps.drifted.outputs.exit-code }}" = "2"
+          test "${{ steps.drifted.outputs.has-blocking-drift }}" = "true"
+          test "${{ steps.drifted.outputs.drift-count }}" = "1"

@@ -1,0 +1,11 @@
+{
+  "name": "git-syspec-action",
+  "version": "1.0.0",
+  "description": "Official GitHub Action for git-syspec specification drift gating",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node test/lib.test.js"
+  }
+}
